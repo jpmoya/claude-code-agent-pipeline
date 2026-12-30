@@ -6,10 +6,10 @@ repo() { git init -q "$1"; git -C "$1" remote add origin "$2"; }
 
 test_launch_status_stop() {
   fake_gh; export MAX_CONCURRENT=1
-  printf '#!/bin/bash\necho "$*" >> "%s/calls"\nfor i in $(seq 100); do sleep 0.1; done\n' "$BOX" > "$BOX/bin/claude"; chmod +x "$BOX/bin/claude"
+  printf '#!/bin/bash\necho "$*" >> "%s/calls"\nfor i in $(seq 300); do sleep 0.1; done\n' "$BOX" > "$BOX/bin/claude"; chmod +x "$BOX/bin/claude"
   repo "$BOX/web" git@github.com:acme/web.git
   local out; out=$("$L" launch "$BOX/web" 7 "be brief") || { fail "launch: $out"; return 1; }
-  sleep 0.5
+  local i; for i in $(seq 50); do [ -s "$BOX/calls" ] && break; sleep 0.1; done  # up to 5 s: a busy machine starts it late
   assert_contains "$(cat "$BOX/calls")" "--agent orchestrator" "runs the orchestrator" || return 1
   assert_contains "$(cat "$BOX/calls")" "be brief" "extra instructions" || return 1
   assert_not_contains "$(cat "$BOX/calls")" "dangerously" "permissions are never skipped by default" || return 1
@@ -17,7 +17,7 @@ test_launch_status_stop() {
   "$L" launch "$BOX/web" 7 2>/dev/null; assert_eq "$?" 3 "same ticket twice" || return 1
   "$L" launch "$BOX/web" 8 2>/dev/null; assert_eq "$?" 3 "no free slot" || return 1
   "$L" stop acme/web 7 >/dev/null; assert_eq "$?" 0 "stop" || return 1
-  sleep 0.5
+  for i in $(seq 50); do "$L" status acme/web 7 | grep -q "not running" && break; sleep 0.1; done
   assert_contains "$("$L" status acme/web 7)" "not running" "stopped" || return 1
   "$L" stop acme/web 7 >/dev/null; assert_eq "$?" 1 "nothing left to stop" || return 1
 }
