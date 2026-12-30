@@ -1,0 +1,35 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Write|Edit",
+        "hooks": [
+          { "type": "command", "command": "~/.claude/hooks/block-secrets-in-files.sh" },
+          { "type": "command", "command": "~/.claude/hooks/protect-locked-tests.sh" }
+        ]
+      },
+      {
+        "matcher": "Bash",
+        "hooks": [
+          { "type": "command", "command": "~/.claude/hooks/protect-locked-tests.sh" },
+          { "type": "command", "command": "~/.claude/hooks/no-duplicate-stage.sh" },
+          { "type": "command", "command": "~/.claude/hooks/dedupe-ticket-guard.sh", "timeout": 120 },
+          { "type": "command", "command": "~/.claude/hooks/cap-heavy-commands.py" }
+        ]
+      },
+      {
+        "matcher": "Agent",
+        "hooks": [
+          { "type": "command", "command": "~/.claude/hooks/block-orchestrator-agent.sh" }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          { "type": "command", "command": "~/.claude/hooks/require-handoff-marker.sh" }
+        ]
+      }
+    ]
+  }
+}

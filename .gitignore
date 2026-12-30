@@ -1,0 +1,26 @@
+# Local configuration and secrets
+config.sh
+!skills/orchestrate/config.sh
+settings.json
+settings.local.json
+.env
+.env.*
+*.pem
+*.key
+
+# Run state and logs
+state/
+logs/
+*.log
+*.jsonl
+*.pid
+
+# Worktrees the agents create
+.worktrees/
+
+# Editors and systems
+.DS_Store
+.idea/
+.vscode/
+__pycache__/
+node_modules/
